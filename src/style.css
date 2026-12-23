@@ -1115,34 +1115,3 @@ body.camera-behind .pause {
   max-width: 90vw;
 }
 
-.punch-guide {
-  position: absolute;
-  top: 12vh;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(340px, 88vw);
-  padding: 0.7rem 1rem;
-  border-radius: 0.8rem;
-  background: rgba(8, 12, 24, 0.88);
-  border: 2px solid #ffd23f;
-  color: #fff;
-  text-align: center;
-  z-index: 30;
-  pointer-events: none;
-  animation: hint 2.05s forwards;
-}
-.punch-guide svg {
-  width: 200px;
-  max-width: 70vw;
-  height: auto;
-}
-.punch-guide-title {
-  font-size: 1.05rem;
-  margin-bottom: 0.3rem;
-}
-.punch-guide-tip {
-  font-size: 0.9rem;
-  line-height: 1.45;
-  color: #dfe8ff;
-}
-
