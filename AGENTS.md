@@ -51,7 +51,7 @@
 ## 目录速览
 
 - `src/kana/data.ts` — 题库（两轨道、18 关、360 词）与干扰项逻辑
-- `src/kana/quiz.ts` — 出题、拳法标签（左摆拳/右摆拳/左上勾拳/右上勾拳）
+- `src/kana/quiz.ts` — 出题、拳法标签（左摆拳/右摆拳/左直拳/右直拳（上勾拳左右识别不准，2026-12-23 应玩家要求换成直拳））
 - `src/game/fight.ts` — 战斗流程、HUD、发音播放（点单词重听）
 - `src/game/arena.ts` / `boxer.ts` / `characters.ts` — three.js 场景与拳手
 - `src/game/audio.ts` — WebAudio 合成音效（出拳/铃声/欢呼，M 键静音）
