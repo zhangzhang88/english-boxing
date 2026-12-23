@@ -125,8 +125,14 @@ export class Fight {
     }
     if (slot < 0) {
       if (move.name.startsWith("straight")) {
-        this.flashHint("Hooks and uppercuts only!");
+        this.flashHint("只用摆拳和上勾拳！");
       }
+      return;
+    }
+    // Uppercut left/right is hard to tell apart on camera, so either hand's
+    // uppercut counts for the uppercut answer slot.
+    if (move.name.startsWith("uppercut") && this.question !== null && this.question.answer >= 2) {
+      this.answer(this.question.answer);
       return;
     }
     this.answer(slot);

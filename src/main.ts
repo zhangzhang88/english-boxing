@@ -217,7 +217,7 @@ function levelsScreen(): void {
       </div>
       <p class="how">${
         s.input === "camera"
-          ? `站在离摄像头 2.5–3 米处，全身入画。用<b>左手</b>或<b>右手</b>打<b>摆拳</b>或<b>上勾拳</b>：每一拳选一个中文意思。 <span class="vision-status">${escapeHtml(visionText())}</span>`
+          ? `站在离摄像头 2.5–3 米处，全身入画。用<b>左手</b>或<b>右手</b>打<b>摆拳</b>或<b>上勾拳</b>：每一拳选一个中文意思（上勾拳不分左右，任意手上勾都算）。 <span class="vision-status">${escapeHtml(visionText())}</span>`
           : "Q = 左摆拳，E = 右摆拳，A = 左上勾拳，D = 右上勾拳（也可以按 1–4，或直接点中文意思）。"
       } 当前每题时限 <b>${s.timing[s.input].limit.toFixed(1)} 秒</b>，会根据你的速度自动调整。</p>
       ${s.input === "camera" ? `<p class="camera-picker" hidden><label>选择摄像头 <select id="camera-select"></select></label></p>` : ""}
