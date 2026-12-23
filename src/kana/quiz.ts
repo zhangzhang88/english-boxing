@@ -1,17 +1,19 @@
-// The questions: which kana comes next, and the four readings to choose from
-// (the right one, one of a kana which looks or sounds alike, and two of other
+// The questions: which kana comes next, and the six readings to choose from
+// (the right one, one of a kana which looks or sounds alike, and four of other
 // kana of the level). Every option is a real reading of some kana.
 
 import { pickMisreadings } from "./words";
 import { ALL_READINGS, lookalikeReadings, soundalikeReadings, type Kana, type Level } from "./data";
 
-/** The four punches, in the order of the answer slots. */
-export const PUNCHES = ["hook_left", "hook_right", "kick_left", "kick_right"] as const;
+/** The six moves, in the order of the answer slots. */
+export const PUNCHES = ["hook_left", "hook_right", "uppercut_left", "uppercut_right", "kick_left", "kick_right"] as const;
 export type Punch = (typeof PUNCHES)[number];
 
 export const PUNCH_LABELS: Record<Punch, string> = {
   hook_left: "左摆拳",
   hook_right: "右摆拳",
+  uppercut_left: "左上勾拳",
+  uppercut_right: "右上勾拳",
   kick_left: "左踢腿",
   kick_right: "右踢腿",
 };
@@ -105,7 +107,7 @@ export class Quiz {
 
 /**
  * The question of a kana: its reading, the reading of a kana which looks or
- * sounds alike, and two readings of other kana, preferably of the level
+ * sounds alike, and four readings of other kana, preferably of the level
  * (`others`), so that the player must know them all.
  */
 export function makeQuestion(kana: Kana, others: readonly string[] = [], random: Random = Math.random): Question {
@@ -123,7 +125,7 @@ export function makeQuestion(kana: Kana, others: readonly string[] = [], random:
   );
   // NOTE: Readings of the same shape first, so that the shape gives nothing away.
   const sameShape = (r: string) => shape(r) === shape(kana.reading);
-  const rest = [...fromLevel.filter(sameShape), ...fromAll, ...fromLevel.filter((r) => !sameShape(r))].slice(0, 2);
+  const rest = [...fromLevel.filter(sameShape), ...fromAll, ...fromLevel.filter((r) => !sameShape(r))].slice(0, 4);
   const options = shuffle([kana.reading, similar, ...rest], random);
   return { kana, options, answer: options.indexOf(kana.reading), similar: options.indexOf(similar) };
 }

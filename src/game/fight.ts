@@ -1,5 +1,5 @@
 // One fight: a level against its opponent. Every question shows a kana and
-// four readings, one per punch; the right punch in time lands on the
+// six readings, one per move; the right punch in time lands on the
 // opponent, a wrong one or none and the opponent lands one on you. The time to
 // answer adapts to you (see kana/timing.ts).
 
@@ -24,15 +24,17 @@ export interface FightResult {
 type Phase = "intro" | "question" | "resolving" | "over" | "paused";
 
 const KEYS: Record<string, number> = {
-  KeyQ: 0, KeyE: 1, KeyA: 2, KeyD: 3,
-  Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3,
-  Numpad7: 0, Numpad9: 1, Numpad1: 2, Numpad3: 3,
+  KeyQ: 0, KeyE: 1, KeyA: 2, KeyD: 3, KeyZ: 4, KeyC: 5,
+  Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Digit5: 4, Digit6: 5,
+  Numpad7: 0, Numpad9: 1, Numpad4: 2, Numpad6: 3, Numpad1: 4, Numpad3: 5,
 };
 
 const HIT_REACTION: Record<Punch, "hit_hook_left" | "hit_hook_right" | "hit_uppercut"> = {
   // NOTE: A left hook lands on the right side of the face of the other.
   hook_left: "hit_hook_right",
   hook_right: "hit_hook_left",
+  uppercut_left: "hit_uppercut",
+  uppercut_right: "hit_uppercut",
   kick_left: "hit_uppercut",
   kick_right: "hit_uppercut",
 };
@@ -124,8 +126,8 @@ export class Fight {
       return;
     }
     if (slot < 0) {
-      if (move.name.startsWith("uppercut") || move.name.startsWith("straight")) {
-        this.flashHint("只用摆拳和踢腿！");
+      if (move.name.startsWith("straight")) {
+        this.flashHint("只用摆拳、上勾拳和踢腿！");
       }
       return;
     }
@@ -288,7 +290,7 @@ export class Fight {
     this.sound.wrong();
     this.announce(text, "miss", 900);
     this.flashHint(`${q.kana.glyph} = ${q.kana.reading}`, true);
-    const counter = PUNCHES[Math.floor(Math.random() * 4)];
+    const counter = PUNCHES[Math.floor(Math.random() * PUNCHES.length)];
     this.later(250, () => {
       this.sound.whoosh();
       this.arena.opponent.play(counter, () => {
@@ -370,10 +372,10 @@ export class Fight {
     const options = PUNCHES.map(
       (p, i) => `
       <button class="option ${p}" data-slot="${i}">
-        <span class="glove ${p.endsWith("left") ? "l" : "r"} ${p.startsWith("hook") ? "hook" : "upper"}"></span>
+        <span class="glove ${p.endsWith("left") ? "l" : "r"} ${p.startsWith("hook") ? "hook" : p.startsWith("kick") ? "kick" : "upper"}"></span>
         <span class="punch">${PUNCH_LABELS[p]}</span>
         <span class="reading"></span>
-        <span class="keyhint">${["Q", "E", "A", "D"][i]}</span>
+        <span class="keyhint">${["Q", "E", "A", "D", "Z", "C"][i]}</span>
       </button>`,
     ).join("");
     this.hud.innerHTML = `

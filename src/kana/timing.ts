@@ -20,8 +20,8 @@ export interface Timing {
 }
 
 const BOUNDS: Record<TimingKey, { min: number; max: number; start: number; slack: number }> = {
-  camera: { min: 2.2, max: 9, start: 6, slack: 0.8 },
-  keys: { min: 1.2, max: 8, start: 5, slack: 0.4 },
+  camera: { min: 2.6, max: 10, start: 7, slack: 0.9 },
+  keys: { min: 1.5, max: 9, start: 6, slack: 0.5 },
   "camera-words": { min: 3.5, max: 15, start: 10, slack: 1.2 },
   "keys-words": { min: 2.2, max: 14, start: 9, slack: 0.8 },
 };

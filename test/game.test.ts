@@ -26,7 +26,7 @@ describe("english words", () => {
     expect(r).not.toContain("阅读");
   });
 
-  it("asks with four distinct Chinese meanings, the right one among them", () => {
+  it("asks with six distinct Chinese meanings, the right one among them", () => {
     for (const script of ["hiragana", "katakana"] as const) {
       const levels = levelsOf(script);
       levels.forEach((level, i) => {
@@ -34,8 +34,8 @@ describe("english words", () => {
         for (const kana of level.kana) {
           for (let n = 0; n < 5; n++) {
             const q = makeQuestion(kana, others);
-            expect(q.options).toHaveLength(4);
-            expect(new Set(q.options).size).toBe(4);
+            expect(q.options).toHaveLength(6);
+            expect(new Set(q.options).size).toBe(6);
             expect(q.options[q.answer]).toBe(kana.reading);
             expect(q.similar).not.toBe(q.answer);
             for (const option of q.options) {
