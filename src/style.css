@@ -1183,3 +1183,13 @@ body.camera-behind .pause {
   color: #dfe8ff;
   margin-top: 0.3rem;
 }
+
+.practice-legs {
+  font-size: 0.95rem;
+  color: #3ddc84;
+  margin-bottom: 0.4rem;
+}
+.practice-legs.bad {
+  color: #ff8899;
+  font-weight: 700;
+}

@@ -249,6 +249,7 @@ function levelsScreen(): void {
         <div class="practice-title">练习模式：对着摄像头出拳，看识别对不对（不答题）</div>
         <div class="practice-last">识别为：—</div>
         <div class="practice-counts">左摆拳 ×0　右摆拳 ×0　左踢腿 ×0　右踢腿 ×0</div>
+        <div class="practice-legs">腿部检测：—（踢腿要膝盖入画，绿圈标在膝盖和脚踝上）</div>
         <button class="practice-reset">清零计数</button>
         <div class="demo">
           <svg viewBox="0 0 200 150" class="demo-svg" aria-label="踢腿路线演示">
@@ -472,6 +473,10 @@ function drawPanel(): void {
     for (const [i, color] of [
       [9, "#ff3355"],
       [10, "#ff3355"],
+      [13, "#3ddc84"],
+      [14, "#3ddc84"],
+      [15, "#3ddc84"],
+      [16, "#3ddc84"],
     ] as const) {
       if (k[i * 3 + 2] < 0.3) continue;
       g.fillStyle = color;
@@ -479,6 +484,19 @@ function drawPanel(): void {
       g.arc(k[i * 3] * sx, k[i * 3 + 1] * sy, 9 * pixel, 0, Math.PI * 2);
       g.fill();
     }
+  }
+  const legsEl = document.querySelector<HTMLElement>(".practice-legs");
+  if (legsEl && pose?.keypoints && now() - pose.timestamp < 0.5) {
+    const k = pose.keypoints;
+    const kneeL = k[13 * 3 + 2] >= 0.3;
+    const kneeR = k[14 * 3 + 2] >= 0.3;
+    legsEl.textContent =
+      kneeL && kneeR
+        ? "腿部检测：双腿都入画了，可以踢腿"
+        : kneeL || kneeR
+          ? "腿部检测：只有一条腿入画，退后一点"
+          : "腿部检测：看不到膝盖！退后到全身入画，踢腿才识别得到";
+    legsEl.classList.toggle("bad", !(kneeL && kneeR));
   }
   if (pose?.heads && pose.hands && now() - pose.timestamp < 0.5) {
     // NOTE: While pointing: the head and the hands which YOLOX sees.
