@@ -51,7 +51,7 @@ interface Group {
 }
 
 export class MoveClassifier {
-  onThreshold = 0.5;
+  onThreshold = 0.4;
   offThreshold = 0.3;
   refractory = 0.3;
   decisionTime = 0.25;
@@ -216,7 +216,20 @@ export class MoveClassifier {
     const scale = nowRow[5] || 1;
     const leftMove = Math.hypot(nowRow[1] - past[1], nowRow[2] - past[2]) / scale;
     const rightMove = Math.hypot(nowRow[3] - past[3], nowRow[4] - past[4]) / scale;
+    // Upward travel of each wrist (image y grows downward).
+    const leftUp = (past[2] - nowRow[2]) / scale;
+    const rightUp = (past[4] - nowRow[4]) / scale;
     const side = match[2];
+    if (match[1] === "uppercut") {
+      // For uppercuts the model's left/right is unreliable: the hand that
+      // travelled up (and moved) most is the hand that punched.
+      const leftScore = leftUp * 2 + leftMove;
+      const rightScore = rightUp * 2 + rightMove;
+      if (Math.abs(leftScore - rightScore) > 0.08) {
+        return `uppercut_${leftScore > rightScore ? "left" : "right"}`;
+      }
+      return name;
+    }
     const chosen = side === "left" ? leftMove : rightMove;
     const other = side === "left" ? rightMove : leftMove;
     if (other > 0.35 && other > chosen * 1.6) {
