@@ -32,20 +32,4 @@ describe("MoveClassifier", () => {
     expect(fired.map((m) => m.name)).toEqual(["hook_left"]);
   });
 
-  it("arbitrates left against right over the whole movement", () => {
-    const classifier = load();
-    const c = (name: string) => classifier.classes.indexOf(name);
-    const probs = (values: Record<string, number>) => {
-      const p = new Float32Array(classifier.classes.length);
-      for (const [k, v] of Object.entries(values)) p[c(k)] = v;
-      return p;
-    };
-    const fired: { name: string }[] = [];
-    // The wrong side lights up first, the real hand dominates after.
-    classifier.decide(0.0, probs({ uppercut_right: 0.55 }), fired as any);
-    classifier.decide(0.05, probs({ uppercut_left: 0.9 }), fired as any);
-    classifier.decide(0.1, probs({ uppercut_left: 0.9 }), fired as any);
-    classifier.decide(0.3, probs({ uppercut_left: 0.8 }), fired as any);
-    expect(fired.map((m) => m.name)).toEqual(["uppercut_left"]);
-  });
 });

@@ -25,27 +25,8 @@ let lastMove: { move: Move; at: number } | null = null;
 
 const levelCache: Record<Script, Level[]> = { hiragana: levelsOf("hiragana"), katakana: levelsOf("katakana") };
 
-const PUNCH_NAMES: Record<string, string> = {
-  hook_left: "左摆拳",
-  hook_right: "右摆拳",
-  uppercut_left: "左上勾拳",
-  uppercut_right: "右上勾拳",
-  straight_left: "左直拳",
-  straight_right: "右直拳",
-};
-let swapSides = localStorage.getItem("english-boxing-swap") === "1";
-
 vision.onMove = (move) => {
   lastMove = { move, at: now() };
-  const el = document.querySelector<HTMLElement>(".last-move");
-  if (el) el.textContent = `最近识别：${PUNCH_NAMES[move.name] ?? move.name}`;
-  if (swapSides && (move.name.endsWith("_left") || move.name.endsWith("_right"))) {
-    const flipped = move.name.endsWith("_left")
-      ? move.name.replace(/_left$/, "_right")
-      : move.name.replace(/_right$/, "_left");
-    fight?.move({ ...move, name: flipped });
-    return;
-  }
   fight?.move(move);
 };
 vision.onStatus = () => {
@@ -239,8 +220,7 @@ function levelsScreen(): void {
           ? `站在离摄像头 2.5–3 米处，全身入画。用<b>左手</b>或<b>右手</b>打<b>摆拳</b>或<b>上勾拳</b>：每一拳选一个中文意思。 <span class="vision-status">${escapeHtml(visionText())}</span>`
           : "Q = 左摆拳，E = 右摆拳，A = 左上勾拳，D = 右上勾拳（也可以按 1–4，或直接点中文意思）。"
       } 当前每题时限 <b>${s.timing[s.input].limit.toFixed(1)} 秒</b>，会根据你的速度自动调整。</p>
-      ${s.input === "camera" ? `<p class="camera-picker" hidden><label>选择摄像头 <select id="camera-select"></select></label></p>
-      <p class="camera-picker"><label><input type="checkbox" id="swap-sides" ${swapSides ? "checked" : ""}> 左右互换（出拳识别总是反的时候打开）</label> <span class="last-move"></span></p>` : ""}
+      ${s.input === "camera" ? `<p class="camera-picker" hidden><label>选择摄像头 <select id="camera-select"></select></label></p>` : ""}
       <div class="levels">${cards}</div>
       <button class="back">存档</button>
     </div>`, true);
@@ -259,13 +239,6 @@ function levelsScreen(): void {
   });
   if (s.input === "camera") {
     void populateCameraPicker();
-    const swap = document.querySelector<HTMLInputElement>("#swap-sides");
-    if (swap) {
-      swap.onchange = () => {
-        swapSides = swap.checked;
-        localStorage.setItem("english-boxing-swap", swapSides ? "1" : "0");
-      };
-    }
   }
   on(".level.open", "click", (el) => startFight(Number(el.dataset.index)));
   on(".back", "click", () => {
