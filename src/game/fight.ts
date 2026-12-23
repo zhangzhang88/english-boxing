@@ -247,7 +247,7 @@ export class Fight {
     if (right) {
       this.landPunch(PUNCHES[slot!], seconds / timing.limit);
     } else {
-      this.takePunch(slot === null ? "TOO SLOW!" : "MISS!", q);
+      this.takePunch(slot === null ? "太慢了！" : "没打中！", q, slot);
     }
     this.save();
   }
@@ -282,12 +282,13 @@ export class Fight {
     this.later(1100, () => this.ask());
   }
 
-  private takePunch(text: string, q: Question): void {
+  private takePunch(text: string, q: Question, slot: number | null): void {
     this.combo = 0;
     this.result.misses++;
     this.sound.wrong();
     this.announce(text, "miss", 900);
     this.flashHint(`${q.kana.glyph} = ${q.kana.reading}`, true);
+    this.showPunchGuide(slot, q.answer);
     const counter = PUNCHES[Math.floor(Math.random() * 4)];
     this.later(250, () => {
       this.sound.whoosh();
@@ -309,6 +310,36 @@ export class Fight {
     });
     // NOTE: A moment longer, to read the right answer.
     this.later(2100, () => this.ask());
+  }
+
+  /** On a miss, show how the correct punch should travel. */
+  private showPunchGuide(slot: number | null, answer: number): void {
+    const correct = PUNCHES[answer];
+    const paths: Record<Punch, { d: string; start: [number, number]; end: [number, number]; tip: string }> = {
+      hook_left: { d: "M45,75 Q25,35 92,42", start: [45, 75], end: [92, 42], tip: "左拳从身体左侧横着抡向中间，肘部弯曲，拳头走弧线到脸的高度" },
+      hook_right: { d: "M155,75 Q175,35 108,42", start: [155, 75], end: [108, 42], tip: "右拳从身体右侧横着抡向中间，肘部弯曲，拳头走弧线到脸的高度" },
+      uppercut_left: { d: "M68,115 Q72,75 90,50", start: [68, 115], end: [90, 50], tip: "左拳先沉到腰侧，再沿身体中线向上勾到下巴高度" },
+      uppercut_right: { d: "M132,115 Q128,75 110,50", start: [132, 115], end: [110, 50], tip: "右拳先沉到腰侧，再沿身体中线向上勾到下巴高度" },
+    };
+    const g = paths[correct];
+    const did = slot === null ? "你没有出拳" : `你打的是${PUNCH_LABELS[PUNCHES[slot]]}`;
+    const guide = document.createElement("div");
+    guide.className = "punch-guide";
+    guide.innerHTML = `
+      <div class="punch-guide-title">${did}，正确是<b>${PUNCH_LABELS[correct]}</b></div>
+      <svg viewBox="0 0 200 150" aria-label="${PUNCH_LABELS[correct]}轨迹示意图">
+        <defs><marker id="guide-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ffd23f"/></marker></defs>
+        <circle cx="100" cy="38" r="14" fill="none" stroke="#dfe8ff" stroke-width="3"/>
+        <path d="M100,52 L100,105 M100,105 L82,140 M100,105 L118,140 M100,65 L72,85 M100,65 L128,85" fill="none" stroke="#dfe8ff" stroke-width="3" stroke-linecap="round"/>
+        <path d="${g.d}" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round" marker-end="url(#guide-arrow)"/>
+        <circle cx="${g.start[0]}" cy="${g.start[1]}" r="6" fill="#3ddc84"/>
+        <circle cx="${g.end[0]}" cy="${g.end[1]}" r="6" fill="#ff3355"/>
+        <text x="${g.start[0]}" y="${g.start[1] + 18}" fill="#3ddc84" font-size="11" text-anchor="middle">起点</text>
+        <text x="${g.end[0]}" y="${g.end[1] - 12}" fill="#ff8899" font-size="11" text-anchor="middle">终点</text>
+      </svg>
+      <div class="punch-guide-tip">${g.tip}；另一只手保持不动，正对摄像头。</div>`;
+    this.hud.appendChild(guide);
+    window.setTimeout(() => guide.remove(), 2050);
   }
 
   /** The end of the fight: no knockout, the winner celebrates. */
