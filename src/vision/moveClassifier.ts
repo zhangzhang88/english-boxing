@@ -61,6 +61,8 @@ export class MoveClassifier {
   covering = false;
 
   private readonly featureValues: Float32Array;
+  /** Recent wrist positions (t, leftX, leftY, rightX, rightY, shoulderWidth), for side correction. */
+  private wristHistory: number[][] = [];
   private readonly groups: Group[];
   private readonly cover: number;
 
@@ -128,6 +130,12 @@ export class MoveClassifier {
   /** Observe the pose (17 key points as x, y, score, in pixels) at the time t; give the moves which fire now. */
   observe(t: number, pose: ArrayLike<number>): ClassifiedMove[] {
     const fired: ClassifiedMove[] = [];
+    // COCO key points: 5/6 shoulders, 9/10 wrists (the player's own left/right).
+    const shoulderWidth = Math.hypot(pose[5 * 3] - pose[6 * 3], pose[5 * 3 + 1] - pose[6 * 3 + 1]) || 1;
+    this.wristHistory.push([t, pose[9 * 3], pose[9 * 3 + 1], pose[10 * 3], pose[10 * 3 + 1], shoulderWidth]);
+    while (this.wristHistory.length > 2 && this.wristHistory[1][0] < t - 0.6) {
+      this.wristHistory.shift();
+    }
     this.features.observe(t, pose);
     if (!this.features.compute(this.featureValues)) {
       return fired;
@@ -185,9 +193,36 @@ export class MoveClassifier {
         best = i;
       }
     }
-    fired.push({ time: t, name: this.classes[group.members[best]], probability: group.peaks[best] });
+    let name = this.classes[group.members[best]];
+    name = this.correctSide(name, t);
+    fired.push({ time: t, name, probability: group.peaks[best] });
     group.firedAt = t;
     group.phase = Phase.Waiting;
+  }
+
+  /**
+   * The model sometimes names the wrong hand for uppercuts (the wrists cross
+   * and occlude each other). Trust the wrists themselves: if the other wrist
+   * clearly moved more over the strike, flip the side.
+   */
+  private correctSide(name: string, t: number): string {
+    const match = name.match(/^(straight|hook|uppercut|kick)_(left|right)$/);
+    if (!match || this.wristHistory.length < 2) return name;
+    const nowRow = this.wristHistory[this.wristHistory.length - 1];
+    let past = this.wristHistory[0];
+    for (const row of this.wristHistory) {
+      if (row[0] <= t - 0.3) past = row;
+    }
+    const scale = nowRow[5] || 1;
+    const leftMove = Math.hypot(nowRow[1] - past[1], nowRow[2] - past[2]) / scale;
+    const rightMove = Math.hypot(nowRow[3] - past[3], nowRow[4] - past[4]) / scale;
+    const side = match[2];
+    const chosen = side === "left" ? leftMove : rightMove;
+    const other = side === "left" ? rightMove : leftMove;
+    if (other > 0.35 && other > chosen * 1.6) {
+      return `${match[1]}_${side === "left" ? "right" : "left"}`;
+    }
+    return name;
   }
 }
 
