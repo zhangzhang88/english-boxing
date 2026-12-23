@@ -1145,3 +1145,25 @@ body.camera-behind .pause {
   line-height: 1.45;
   color: #dfe8ff;
 }
+
+.practice {
+  margin: 0.4rem auto 0.9rem;
+  padding: 0.7rem 1rem;
+  max-width: 560px;
+  border: 2px dashed #ffd23f;
+  border-radius: 0.8rem;
+  background: rgba(8, 12, 24, 0.75);
+  color: #fff;
+  text-align: center;
+}
+.practice-last {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #ffd23f;
+  margin: 0.3rem 0;
+}
+.practice-counts {
+  font-size: 0.95rem;
+  color: #dfe8ff;
+  margin-bottom: 0.4rem;
+}
