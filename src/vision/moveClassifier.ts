@@ -1,8 +1,11 @@
 // Find the moves of the player from their poses, with the XGBoost model
 // trained on labelled recordings.
 //
-// The classes form groups: the strikes of one side (straight, hook, uppercut,
-// kick of the left, say) are one group, every other move a group of its own. A
+// The classes form groups: all strikes (straight, hook, uppercut, kick of
+// both sides) are one group, every other move a group of its own. Merging
+// both sides arbitrates left against right over the whole movement: an
+// uppercut often lights up the wrong side first, and the side with the most
+// accumulated probability is the hand that actually moved. A
 // group triggers when the probability of one of its classes rises over
 // onThreshold. A strike then decides within decisionTime (or as soon as all its
 // classes fell under offThreshold) on the class of the most probability over
@@ -51,7 +54,7 @@ export class MoveClassifier {
   onThreshold = 0.5;
   offThreshold = 0.3;
   refractory = 0.3;
-  decisionTime = 0.2;
+  decisionTime = 0.25;
 
   readonly features: MoveFeatures;
   readonly probabilities: Float32Array;
@@ -86,7 +89,7 @@ export class MoveClassifier {
       for (const strike of STRIKES) {
         for (const side of ["left", "right"]) {
           if (name === `${strike}_${side}`) {
-            key = `strike_${side}`;
+            key = "strike";
           }
         }
       }
