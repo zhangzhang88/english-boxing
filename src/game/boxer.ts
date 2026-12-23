@@ -128,6 +128,11 @@ const UPPER_HIT = pose({
   crouch: 0.0, twist: -0.45, stepZ: 0.16, side: 0.1, lean: 0.0, pitch: -0.05, gloveL: [0.04, 0.64, 0.44], elbowL: [0.3, -1, 0.1],
   gloveR: [-0.12, 0.55, 0.2],
 });
+// NOTE: The left straight: the glove shoots straight forward at head height.
+const STRAIGHT_HIT = pose({
+  crouch: 0.04, twist: -0.35, stepZ: 0.2, lean: 0.18, gloveL: [0.02, 0.58, 0.68], elbowL: [0.1, -0.2, 0.2],
+  gloveR: [-0.12, 0.55, 0.2],
+});
 
 interface Key {
   at: number;
@@ -153,6 +158,11 @@ export const MOVES = {
   uppercut_right: moveOf(
     [[0, GUARD], [0.16, mirror(UPPER_LOAD)], [0.28, mirror(UPPER_HIT)], [0.42, mirror(UPPER_HIT)], [0.75, GUARD]],
     0.28,
+  ),
+  straight_left: moveOf([[0, GUARD], [0.1, GUARD], [0.2, STRAIGHT_HIT], [0.34, STRAIGHT_HIT], [0.65, GUARD]], 0.2),
+  straight_right: moveOf(
+    [[0, GUARD], [0.1, GUARD], [0.2, mirror(STRAIGHT_HIT)], [0.34, mirror(STRAIGHT_HIT)], [0.65, GUARD]],
+    0.2,
   ),
   /** Hit on the right side of the face (by a left hook of the other), the head snaps to the left. */
   hit_hook_right: moveOf([

@@ -6,14 +6,14 @@ import { pickMisreadings } from "./words";
 import { ALL_READINGS, lookalikeReadings, soundalikeReadings, type Kana, type Level } from "./data";
 
 /** The four punches, in the order of the answer slots. */
-export const PUNCHES = ["hook_left", "hook_right", "uppercut_left", "uppercut_right"] as const;
+export const PUNCHES = ["hook_left", "hook_right", "straight_left", "straight_right"] as const;
 export type Punch = (typeof PUNCHES)[number];
 
 export const PUNCH_LABELS: Record<Punch, string> = {
   hook_left: "左摆拳",
   hook_right: "右摆拳",
-  uppercut_left: "左上勾拳",
-  uppercut_right: "右上勾拳",
+  straight_left: "左直拳",
+  straight_right: "右直拳",
 };
 
 export interface Question {
