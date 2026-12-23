@@ -248,6 +248,21 @@ function levelsScreen(): void {
         <div class="practice-last">识别为：—</div>
         <div class="practice-counts">左摆拳 ×0　右摆拳 ×0　左上勾拳 ×0　右上勾拳 ×0</div>
         <button class="practice-reset">清零计数</button>
+        <div class="demo">
+          <svg viewBox="0 0 200 150" class="demo-svg" aria-label="上勾拳路线演示">
+            <circle cx="100" cy="38" r="14" fill="none" stroke="#dfe8ff" stroke-width="3"/>
+            <path d="M100,52 L100,105 M100,105 L82,140 M100,105 L118,140 M100,65 L72,85 M100,65 L128,85" fill="none" stroke="#dfe8ff" stroke-width="3" stroke-linecap="round"/>
+            <path id="demo-path" d="M68,115 Q72,75 90,50" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="5 4"/>
+            <circle id="demo-start" cx="68" cy="115" r="5" fill="#3ddc84"/>
+            <circle id="demo-end" cx="90" cy="50" r="5" fill="#ff3355"/>
+            <text id="demo-glove" font-size="26" text-anchor="middle" dominant-baseline="central">🥊</text>
+          </svg>
+          <div>
+            <button class="demo-left">演示左上勾拳</button>
+            <button class="demo-right">演示右上勾拳</button>
+          </div>
+          <div class="demo-note">拳套从绿点（腰侧）沿黄线勾到红点（下巴高度），照这个路线打</div>
+        </div>
       </div>` : ""}
       <div class="levels">${cards}</div>
       <button class="back">存档</button>
@@ -267,6 +282,32 @@ function levelsScreen(): void {
   });
   if (s.input === "camera") {
     void populateCameraPicker();
+    const demo = (side: "left" | "right") => {
+      const path = document.querySelector<SVGPathElement>("#demo-path");
+      const glove = document.querySelector<SVGTextElement>("#demo-glove");
+      const startDot = document.querySelector<SVGCircleElement>("#demo-start");
+      const endDot = document.querySelector<SVGCircleElement>("#demo-end");
+      if (!path || !glove || !startDot || !endDot) return;
+      const d = side === "left" ? "M68,115 Q72,75 90,50" : "M132,115 Q128,75 110,50";
+      path.setAttribute("d", d);
+      const len = path.getTotalLength();
+      const p0 = path.getPointAtLength(0);
+      const p1 = path.getPointAtLength(len);
+      startDot.setAttribute("cx", String(p0.x)); startDot.setAttribute("cy", String(p0.y));
+      endDot.setAttribute("cx", String(p1.x)); endDot.setAttribute("cy", String(p1.y));
+      const t0 = performance.now();
+      const step = (nowMs: number) => {
+        const cycle = ((nowMs - t0) % 1600) / 1600;
+        const eased = cycle < 0.55 ? (cycle / 0.55) ** 2 : 1;
+        const pt = path.getPointAtLength(eased * len);
+        glove.setAttribute("x", String(pt.x));
+        glove.setAttribute("y", String(pt.y));
+        if (nowMs - t0 < 4800) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    on(".demo-left", "click", () => demo("left"));
+    on(".demo-right", "click", () => demo("right"));
     on(".practice-reset", "click", () => {
       for (const k of Object.keys(practiceCounts)) delete practiceCounts[k];
       const last = document.querySelector<HTMLElement>(".practice-last");

@@ -1167,3 +1167,19 @@ body.camera-behind .pause {
   color: #dfe8ff;
   margin-bottom: 0.4rem;
 }
+
+.demo {
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(255, 210, 63, 0.4);
+}
+.demo-svg {
+  width: 220px;
+  max-width: 80vw;
+  height: auto;
+}
+.demo-note {
+  font-size: 0.9rem;
+  color: #dfe8ff;
+  margin-top: 0.3rem;
+}
