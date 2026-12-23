@@ -33,8 +33,8 @@ const HIT_REACTION: Record<Punch, "hit_hook_left" | "hit_hook_right" | "hit_uppe
   // NOTE: A left hook lands on the right side of the face of the other.
   hook_left: "hit_hook_right",
   hook_right: "hit_hook_left",
-  straight_left: "hit_uppercut",
-  straight_right: "hit_uppercut",
+  kick_left: "hit_uppercut",
+  kick_right: "hit_uppercut",
 };
 
 export class Fight {
@@ -124,8 +124,8 @@ export class Fight {
       return;
     }
     if (slot < 0) {
-      if (move.name.startsWith("uppercut")) {
-        this.flashHint("只用摆拳和直拳！");
+      if (move.name.startsWith("uppercut") || move.name.startsWith("straight")) {
+        this.flashHint("只用摆拳和踢腿！");
       }
       return;
     }
@@ -318,8 +318,8 @@ export class Fight {
     const paths: Record<Punch, { d: string; start: [number, number]; end: [number, number]; tip: string }> = {
       hook_left: { d: "M45,75 Q25,35 92,42", start: [45, 75], end: [92, 42], tip: "左拳从身体左侧横着抡向中间，肘部弯曲，拳头走弧线到脸的高度" },
       hook_right: { d: "M155,75 Q175,35 108,42", start: [155, 75], end: [108, 42], tip: "右拳从身体右侧横着抡向中间，肘部弯曲，拳头走弧线到脸的高度" },
-      straight_left: { d: "M72,85 L94,48", start: [72, 85], end: [94, 48], tip: "左拳从下巴旁向摄像头方向直直推出去，手臂伸直，拳头到脸的高度" },
-      straight_right: { d: "M128,85 L106,48", start: [128, 85], end: [106, 48], tip: "右拳从下巴旁向摄像头方向直直推出去，手臂伸直，拳头到脸的高度" },
+      kick_left: { d: "M82,140 Q60,105 78,78", start: [82, 140], end: [78, 78], tip: "抬起左腿，向前上方踢出，脚到腰的高度；站稳，另一只脚不动" },
+      kick_right: { d: "M118,140 Q140,105 122,78", start: [118, 140], end: [122, 78], tip: "抬起右腿，向前上方踢出，脚到腰的高度；站稳，另一只脚不动" },
     };
     const g = paths[correct];
     const did = slot === null ? "你没有出拳" : `你打的是${PUNCH_LABELS[PUNCHES[slot]]}`;

@@ -26,6 +26,9 @@ export interface BoxerPose {
   /** The gloves, in the space of the chest, and where the elbows point. */
   gloveL: Vec;
   gloveR: Vec;
+  /** The feet, in body space (y up from the canvas). */
+  footL: Vec;
+  footR: Vec;
   elbowL: Vec;
   elbowR: Vec;
   /** Falling backwards, in radians (0 standing, ~1.5 flat on the canvas). */
@@ -70,6 +73,8 @@ export const GUARD: BoxerPose = {
   roll: 0,
   gloveL: [0.14, 0.56, 0.3],
   gloveR: [-0.1, 0.52, 0.22],
+  footL: [0.17, 0, 0.14],
+  footR: [-0.17, 0, -0.14],
   elbowL: [0.6, -1, -0.1],
   elbowR: [-0.6, -1, -0.1],
   fall: 0,
@@ -87,6 +92,8 @@ export function mirror(p: BoxerPose): BoxerPose {
     roll: -p.roll,
     gloveL: m(p.gloveR),
     gloveR: m(p.gloveL),
+    footL: m(p.footR),
+    footR: m(p.footL),
     elbowL: m(p.elbowR),
     elbowR: m(p.elbowL),
   };
@@ -107,6 +114,8 @@ export function blend(a: BoxerPose, b: BoxerPose, w: number): BoxerPose {
     roll: n(a.roll, b.roll),
     gloveL: v(a.gloveL, b.gloveL),
     gloveR: v(a.gloveR, b.gloveR),
+    footL: v(a.footL, b.footL),
+    footR: v(a.footR, b.footR),
     elbowL: v(a.elbowL, b.elbowL),
     elbowR: v(a.elbowR, b.elbowR),
     fall: n(a.fall, b.fall),
@@ -132,6 +141,11 @@ const UPPER_HIT = pose({
 const STRAIGHT_HIT = pose({
   crouch: 0.04, twist: -0.35, stepZ: 0.2, lean: 0.18, gloveL: [0.02, 0.58, 0.68], elbowL: [0.1, -0.2, 0.2],
   gloveR: [-0.12, 0.55, 0.2],
+});
+// NOTE: The left kick: lean back and drive the left foot forward and up.
+const KICK_HIT = pose({
+  crouch: 0.02, twist: -0.3, lean: -0.22, side: 0.08, footL: [0.05, 0.72, 0.58],
+  gloveL: [0.3, 0.45, 0.1], gloveR: [-0.28, 0.5, 0.15],
 });
 
 interface Key {
@@ -163,6 +177,11 @@ export const MOVES = {
   straight_right: moveOf(
     [[0, GUARD], [0.1, GUARD], [0.2, mirror(STRAIGHT_HIT)], [0.34, mirror(STRAIGHT_HIT)], [0.65, GUARD]],
     0.2,
+  ),
+  kick_left: moveOf([[0, GUARD], [0.14, GUARD], [0.28, KICK_HIT], [0.42, KICK_HIT], [0.8, GUARD]], 0.28),
+  kick_right: moveOf(
+    [[0, GUARD], [0.14, GUARD], [0.28, mirror(KICK_HIT)], [0.42, mirror(KICK_HIT)], [0.8, GUARD]],
+    0.28,
   ),
   /** Hit on the right side of the face (by a left hook of the other), the head snaps to the left. */
   hit_hook_right: moveOf([
@@ -666,18 +685,15 @@ export class Boxer {
     });
 
     // The legs: the feet stay planted, the knees bend forward and a little out.
-    const feet: Vec[] = [
-      [0.17, 0, 0.14],
-      [-0.17, 0, -0.14],
-    ];
+    const feet: Vec[] = [p.footL, p.footR];
     feet.forEach((foot, i) => {
       const sx = i === 0 ? 1 : -1;
       const hip = inBody(this.pelvis, new THREE.Vector3(sx * 0.1, -0.06, 0));
-      const ankle = new THREE.Vector3(foot[0] - p.stepX * 0.3, 0.09, foot[2] - p.stepZ * 0.4);
+      const ankle = new THREE.Vector3(foot[0] - p.stepX * 0.3, 0.09 + foot[1], foot[2] - p.stepZ * 0.4);
       const knee = solveJoint(hip, ankle, THIGH, SHIN, new THREE.Vector3(sx * 0.3, 0, 1), new THREE.Vector3());
       placeBetween(this.thighs[i], hip, knee);
       placeBetween(this.shins[i], knee, ankle);
-      this.boots[i].position.set(ankle.x, 0, ankle.z - 0.02);
+      this.boots[i].position.set(ankle.x, foot[1], ankle.z - 0.02);
       this.boots[i].rotation.y = sx * 0.25;
     });
   }

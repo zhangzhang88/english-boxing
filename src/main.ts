@@ -32,6 +32,8 @@ const PUNCH_NAMES: Record<string, string> = {
   uppercut_right: "右上勾拳",
   straight_left: "左直拳",
   straight_right: "右直拳",
+  kick_left: "左踢腿",
+  kick_right: "右踢腿",
 };
 const practiceCounts: Record<string, number> = {};
 
@@ -44,7 +46,7 @@ vision.onMove = (move) => {
     if (last) last.textContent = `识别为：${PUNCH_NAMES[move.name] ?? move.name}`;
     const counts = document.querySelector<HTMLElement>(".practice-counts");
     if (counts) {
-      counts.textContent = ["hook_left", "hook_right", "straight_left", "straight_right"]
+      counts.textContent = ["hook_left", "hook_right", "kick_left", "kick_right"]
         .map((k) => `${PUNCH_NAMES[k]} ×${practiceCounts[k] ?? 0}`)
         .join("　");
     }
@@ -239,29 +241,29 @@ function levelsScreen(): void {
       </div>
       <p class="how">${
         s.input === "camera"
-          ? `站在离摄像头 2.5–3 米处，全身入画。用<b>左手</b>或<b>右手</b>打<b>摆拳</b>或<b>直拳</b>：每一拳选一个中文意思。 <span class="vision-status">${escapeHtml(visionText())}</span>`
-          : "Q = 左摆拳，E = 右摆拳，A = 左直拳，D = 右直拳（也可以按 1–4，或直接点中文意思）。"
+          ? `站在离摄像头 2.5–3 米处，全身入画。用<b>左手</b>或<b>右手</b>打<b>摆拳</b>或<b>踢腿</b>：每一拳选一个中文意思。 <span class="vision-status">${escapeHtml(visionText())}</span>`
+          : "Q = 左摆拳，E = 右摆拳，A = 左踢腿，D = 右踢腿（也可以按 1–4，或直接点中文意思）。"
       } 当前每题时限 <b>${s.timing[s.input].limit.toFixed(1)} 秒</b>，会根据你的速度自动调整。</p>
       ${s.input === "camera" ? `<p class="camera-picker" hidden><label>选择摄像头 <select id="camera-select"></select></label></p>
       <div class="practice">
         <div class="practice-title">练习模式：对着摄像头出拳，看识别对不对（不答题）</div>
         <div class="practice-last">识别为：—</div>
-        <div class="practice-counts">左摆拳 ×0　右摆拳 ×0　左直拳 ×0　右直拳 ×0</div>
+        <div class="practice-counts">左摆拳 ×0　右摆拳 ×0　左踢腿 ×0　右踢腿 ×0</div>
         <button class="practice-reset">清零计数</button>
         <div class="demo">
-          <svg viewBox="0 0 200 150" class="demo-svg" aria-label="直拳路线演示">
+          <svg viewBox="0 0 200 150" class="demo-svg" aria-label="踢腿路线演示">
             <circle cx="100" cy="38" r="14" fill="none" stroke="#dfe8ff" stroke-width="3"/>
             <path d="M100,52 L100,105 M100,105 L82,140 M100,105 L118,140 M100,65 L72,85 M100,65 L128,85" fill="none" stroke="#dfe8ff" stroke-width="3" stroke-linecap="round"/>
-            <path id="demo-path" d="M72,85 L94,48" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="5 4"/>
-            <circle id="demo-start" cx="72" cy="85" r="5" fill="#3ddc84"/>
-            <circle id="demo-end" cx="94" cy="48" r="5" fill="#ff3355"/>
+            <path id="demo-path" d="M82,140 Q60,105 78,78" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="5 4"/>
+            <circle id="demo-start" cx="82" cy="140" r="5" fill="#3ddc84"/>
+            <circle id="demo-end" cx="78" cy="78" r="5" fill="#ff3355"/>
             <text id="demo-glove" font-size="26" text-anchor="middle" dominant-baseline="central">🥊</text>
           </svg>
           <div>
-            <button class="demo-left">演示左直拳</button>
-            <button class="demo-right">演示右直拳</button>
+            <button class="demo-left">演示左踢腿</button>
+            <button class="demo-right">演示右踢腿</button>
           </div>
-          <div class="demo-note">拳套从绿点（下巴旁）沿黄线向摄像头方向直直推出到红点，照这个路线打</div>
+          <div class="demo-note">脚从绿点（地面）沿黄线向前上方踢到红点（腰的高度），照这个路线踢</div>
         </div>
       </div>` : ""}
       <div class="levels">${cards}</div>
@@ -288,7 +290,7 @@ function levelsScreen(): void {
       const startDot = document.querySelector<SVGCircleElement>("#demo-start");
       const endDot = document.querySelector<SVGCircleElement>("#demo-end");
       if (!path || !glove || !startDot || !endDot) return;
-      const d = side === "left" ? "M72,85 L94,48" : "M128,85 L106,48";
+      const d = side === "left" ? "M82,140 Q60,105 78,78" : "M118,140 Q140,105 122,78";
       path.setAttribute("d", d);
       const len = path.getTotalLength();
       const p0 = path.getPointAtLength(0);
@@ -313,7 +315,7 @@ function levelsScreen(): void {
       const last = document.querySelector<HTMLElement>(".practice-last");
       if (last) last.textContent = "识别为：—";
       const counts = document.querySelector<HTMLElement>(".practice-counts");
-      if (counts) counts.textContent = "左摆拳 ×0　右摆拳 ×0　左直拳 ×0　右直拳 ×0";
+      if (counts) counts.textContent = "左摆拳 ×0　右摆拳 ×0　左踢腿 ×0　右踢腿 ×0";
     });
   }
   on(".level.open", "click", (el) => startFight(Number(el.dataset.index)));
