@@ -638,8 +638,7 @@ body.backdrop.camera-behind .levels-screen {
   grid-template-columns: minmax(13rem, auto) auto minmax(13rem, auto);
   grid-template-areas:
     "hook_left kana hook_right"
-    "uppercut_left kana uppercut_right"
-    "kick_left kana kick_right";
+    "uppercut_left kana uppercut_right";
   gap: 1vh 1.2vw;
   align-items: stretch;
   pointer-events: auto;
@@ -667,13 +666,6 @@ body.backdrop.camera-behind .levels-screen {
   grid-area: uppercut_right;
 }
 
-.option.kick_left {
-  grid-area: kick_left;
-}
-
-.option.kick_right {
-  grid-area: kick_right;
-}
 
 .option {
   position: relative;
@@ -693,15 +685,13 @@ body.backdrop.camera-behind .levels-screen {
 }
 
 .option.hook_right,
-.option.uppercut_right,
-.option.kick_right {
+.option.uppercut_right {
   grid-template-columns: 1fr auto;
   text-align: right;
 }
 
 .option.hook_right .glove,
-.option.uppercut_right .glove,
-.option.kick_right .glove {
+.option.uppercut_right .glove {
   grid-column: 2;
   grid-row: 1 / span 2;
 }
@@ -709,9 +699,7 @@ body.backdrop.camera-behind .levels-screen {
 .option.hook_right .punch,
 .option.hook_right .reading,
 .option.uppercut_right .punch,
-.option.uppercut_right .reading,
-.option.kick_right .punch,
-.option.kick_right .reading {
+.option.uppercut_right .reading {
   grid-column: 1;
 }
 
@@ -752,11 +740,6 @@ body.backdrop.camera-behind .levels-screen {
   display: grid;
 }
 
-.option .glove.kick::after {
-  content: "🦵";
-  display: grid;
-  font-size: 1.1rem;
-}
 
 .option .punch {
   font-family: var(--display);
@@ -781,22 +764,19 @@ body.backdrop.camera-behind .levels-screen {
 }
 
 .option.hook_right .keyhint,
-.option.uppercut_right .keyhint,
-.option.kick_right .keyhint {
+.option.uppercut_right .keyhint {
   right: auto;
   left: 0.6rem;
 }
 
 /* NOTE: Room for the key, so that it does not run into the name of the punch. */
 .options.keys .option.hook_left,
-.options.keys .option.uppercut_left,
-.options.keys .option.kick_left {
+.options.keys .option.uppercut_left {
   padding-right: 1.8rem;
 }
 
 .options.keys .option.hook_right,
-.options.keys .option.uppercut_right,
-.options.keys .option.kick_right {
+.options.keys .option.uppercut_right {
   padding-left: 1.8rem;
 }
 
@@ -1112,8 +1092,7 @@ body.camera-behind .pause {
     grid-template-areas:
       "kana kana"
       "hook_left hook_right"
-      "uppercut_left uppercut_right"
-      "kick_left kick_right";
+      "uppercut_left uppercut_right";
     gap: 1vh 3vw;
   }
 
